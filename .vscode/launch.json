@@ -1,13 +1,14 @@
 {
-  "version": "0.2.0",
-  "configurations": [
-    {
-      "name": "C/C++ Runner: Debug Session",
-      "type": "lldb",
-      "request": "launch",
-      "args": [],
-      "cwd": "/Users/bryan/lox-interpreter/src",
-      "program": "/Users/bryan/lox-interpreter/src/build/Debug/outDebug"
-    }
-  ]
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Debug lox",
+            "type": "lldb",
+            "request": "launch",
+            "program": "${workspaceRoot}/lox",
+            "args": [],
+            "cwd": "${workspaceFolder}",
+            "preLaunchTask": "make"
+        }
+    ]
 }

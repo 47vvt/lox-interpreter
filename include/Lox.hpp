@@ -6,14 +6,21 @@
 #include <sstream>
 
 #include "Lexer.hpp"
+#include "TokenType.hpp"
 
 class Lox
 {
 public:
-    static void runFile(const char *path);
+    static bool hadError_;
+
+    void runFile(const char *path);
     // interactive terminal session (like python)
-    static void runPrompt();
+    void runPrompt();
+
+    static void error(uint64_t lineNumber, const std::string msg);
 
 private:
-    static void run(const std::string rawProgram);
+    void run(const std::string rawProgram);
+
+    static void report(uint64_t lineNumber, const std::string where, const std::string msg);
 };
