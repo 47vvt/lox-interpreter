@@ -7,8 +7,28 @@
 // alpha -> alpha (check if its a keyword post traverse)
 // numeric -> dot -> numeric
 
+std::unordered_map<std::string, TokenType> Lexer::keywords_ = {
+    {"and", TokenType::AND},
+    {"class", TokenType::CLASS},
+    {"else", TokenType::ELSE},
+    {"false", TokenType::FALSE},
+    {"for", TokenType::FOR},
+    {"fun", TokenType::FUN},
+    {"if", TokenType::IF},
+    {"nil", TokenType::NIL},
+    {"or", TokenType::OR},
+    {"print", TokenType::PRINT},
+    {"return", TokenType::RETURN},
+    {"super", TokenType::SUPER},
+    {"this", TokenType::THIS},
+    {"true", TokenType::TRUE},
+    {"var", TokenType::VAR},
+    {"while", TokenType::WHILE},
+};
+
 Lexer::Lexer(const std::string rawProgram)
-    : rawProgram_(rawProgram), start_(std::begin(rawProgram_)), it_(std::begin(rawProgram_)), lineNumber_(0)
+    : rawProgram_(rawProgram),
+      start_(std::begin(rawProgram_)), it_(std::begin(rawProgram_)), lineNumber_(0)
 {
     constructSpecialTrie();
 }
@@ -65,7 +85,8 @@ std::vector<Token> Lexer::scanTokens()
         }
         else if (std::isalpha(curChar))
         {
-            identifier();
+            // could be keyword or identifier
+            alpha();
         }
         else if (curChar == '"')
         {
@@ -155,7 +176,7 @@ void Lexer::number()
     tokensToOutput_.push_back(token);
 }
 
-void Lexer::identifier()
+void Lexer::alpha()
 {
     enum class State
     {
@@ -195,7 +216,18 @@ void Lexer::identifier()
     }
     auto lexeme = std::string(start_, it_);
     start_ = it_;
-    auto token = Token(lineNumber_, TokenType::IDENTIFIER, lexeme);
+
+    auto keywordsIt = keywords_.find(lexeme);
+    TokenType tokenType;
+    if (keywordsIt != std::end(keywords_))
+    {
+        tokenType = keywordsIt->second;
+    }
+    else
+    {
+        tokenType = TokenType::IDENTIFIER;
+    }
+    auto token = Token(lineNumber_, tokenType, lexeme);
     tokensToOutput_.push_back(token);
 }
 

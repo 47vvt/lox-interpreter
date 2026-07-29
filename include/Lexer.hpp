@@ -26,6 +26,8 @@ private:
     std::string::const_iterator start_, it_;
     uint64_t lineNumber_;
 
+    static std::unordered_map<std::string, TokenType> keywords_;
+
     struct Node
     {
         char specialChar;
@@ -93,7 +95,7 @@ private:
     // since the tree is built before runtime (no need to extend dynamically)
     void number();
 
-    void identifier();
+    void alpha();
 
     void string();
 
