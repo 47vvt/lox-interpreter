@@ -7,6 +7,8 @@
 
 #include "Lexer.hpp"
 #include "TokenType.hpp"
+#include "AstPrinter.hpp"
+#include "Expr.hpp"
 
 class Lox
 {

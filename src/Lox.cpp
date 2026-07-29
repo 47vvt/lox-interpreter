@@ -21,7 +21,7 @@ void Lox::runPrompt()
     {
         auto line = std::string{};
         std::cout << "> ";
-        getline(std::cin, line, '\n');
+        std::getline(std::cin, line, '\n');
 
         if (line.empty())
         {
@@ -34,14 +34,38 @@ void Lox::runPrompt()
 
 void Lox::run(const std::string rawProgram)
 {
-    auto lexer = Lexer(rawProgram);
-    auto tokens = lexer.scanTokens();
+    // auto lexer = Lexer(rawProgram);
+    // auto tokens = lexer.scanTokens();
 
-    // print out the tokens for now
-    for (auto &token : tokens)
-    {
-        token.printToken();
-    }
+    // // print out the tokens for now
+    // for (auto &token : tokens)
+    // {
+    //     token.printToken();
+    // }
+
+    // auto root = new Expr(Binary{
+    //     new Expr(Literal(10.0)),
+    //     new Expr(Literal(10.0)),
+    //     TokenType::MINUS});
+
+    // Expr *root = Expr{new Binary{
+    //     new Unary{
+    //         new Literal{123.0},
+    //         TokenType::MINUS},
+    //     new Grouping{
+
+    auto root = new Expr(Binary{
+        new Expr(Unary{
+            new Expr(Literal(123.0)),
+            TokenType::MINUS}),
+
+        new Expr(Grouping{
+            new Expr(Literal(10.0))}),
+
+        TokenType::STAR});
+
+    auto printer = AstPrinter{};
+    printer.print(root);
 }
 
 static void error(uint64_t lineNumber, const std::string msg)

@@ -1,0 +1,44 @@
+
+#pragma once
+
+#include <variant>
+
+#include "Token.hpp"
+
+// forward declarations for variant declaration
+struct Grouping;
+struct Binary;
+struct Unary;
+struct Literal;
+
+using Expr = std::variant<Grouping, Binary, Unary, Literal>;
+
+struct Grouping
+
+{
+    Expr *expr;
+};
+
+struct Binary
+{
+    Expr *left;
+    Expr *right;
+    TokenType op;
+};
+
+struct Unary
+{
+    Expr *expr;
+    TokenType op;
+};
+
+// terminal nodes
+struct Literal
+{
+    Value value;
+    Literal(std::variant<std::string, double, bool, std::monostate> rawValue)
+    {
+        // needed to satisfy the std::optional constructor
+        value = rawValue;
+    }
+};

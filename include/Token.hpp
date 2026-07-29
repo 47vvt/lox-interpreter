@@ -1,5 +1,6 @@
 #pragma once
 
+#include <optional>
 #include <string>
 #include <variant>
 
@@ -32,9 +33,10 @@
 
 // prevent illegal state by restricting the possible constructors
 
+using Value = std::optional<std::variant<std::string, double, bool, std::monostate>>;
+
 struct Token
 {
-    using Value = std::variant<std::string, double, bool, std::monostate>;
     // since the lexeme can differ for the same token type (i.e. literals)
     // we need to pass it as an arg
     Token(uint64_t lineNumber, TokenType tokenType, std::string lexeme);
@@ -45,4 +47,6 @@ struct Token
     Value value_;
 
     void printToken();
+
+    bool hasValue();
 };
