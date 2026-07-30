@@ -9,6 +9,7 @@
 #include "TokenType.hpp"
 #include "AstPrinter.hpp"
 #include "Expr.hpp"
+#include "Parser.hpp"
 
 class Lox
 {

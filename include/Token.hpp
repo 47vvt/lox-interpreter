@@ -48,5 +48,5 @@ struct Token
 
     void printToken();
 
-    bool hasValue();
+    bool hasValue() const;
 };

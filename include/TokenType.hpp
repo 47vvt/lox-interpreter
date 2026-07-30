@@ -1,7 +1,7 @@
 #pragma once
 #include <string>
 
-enum class TokenType : char
+enum class TokenType
 {
     // Single-character tokens.
     LEFT_PAREN,
@@ -10,14 +10,14 @@ enum class TokenType : char
     RIGHT_BRACE,
     COMMA,
     DOT,
-    MINUS = '-',
-    PLUS = '+',
+    MINUS,
+    PLUS,
     SEMICOLON,
-    SLASH = '/',
-    STAR = '*',
+    SLASH,
+    STAR,
 
     // One or two character tokens.
-    BANG = '!',
+    BANG,
     BANG_EQUAL,
     EQUAL,
     EQUAL_EQUAL,

@@ -1,4 +1,5 @@
 #include "Token.hpp"
+#include <cassert>
 
 Token::Token(uint64_t lineNumber, TokenType tokenType, std::string lexeme)
     : lineNumber_(lineNumber), tokenType_(tokenType), lexeme_(lexeme)
@@ -30,7 +31,7 @@ void Token::printToken()
     printf("%llu %s\n", lineNumber_, lexeme_.c_str());
 }
 
-bool Token::hasValue()
+bool Token::hasValue() const
 {
     return value_ != std::nullopt;
 }

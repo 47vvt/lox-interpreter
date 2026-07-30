@@ -3,6 +3,7 @@
 
 #include <variant>
 #include <iostream>
+#include <string>
 
 #include "Expr.hpp"
 
@@ -23,4 +24,5 @@ public:
 
 private:
     void printValueVariant(Value &value);
+    std::string tokenTypeToString(TokenType tokenType);
 };

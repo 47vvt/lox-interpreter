@@ -54,16 +54,22 @@ void Lox::run(const std::string rawProgram)
     //         TokenType::MINUS},
     //     new Grouping{
 
-    auto root = new Expr(Binary{
-        new Expr(Unary{
-            new Expr(Literal(123.0)),
-            TokenType::MINUS}),
+    // auto root = new Expr(Binary{
+    //     new Expr(Unary{
+    //         new Expr(Literal(123.0)),
+    //         TokenType::MINUS}),
 
-        new Expr(Grouping{
-            new Expr(Literal(10.0))}),
+    //     new Expr(Grouping{
+    //         new Expr(Literal(10.0))}),
 
-        TokenType::STAR});
+    //     TokenType::STAR});
 
+    auto lexer = Lexer(rawProgram);
+    auto tokens = lexer.scanTokens();
+
+    auto parser = Parser(tokens);
+
+    auto root = parser.parse();
     auto printer = AstPrinter{};
     printer.print(root);
 }
