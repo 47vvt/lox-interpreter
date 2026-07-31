@@ -36,9 +36,11 @@ struct Unary
 struct Literal
 {
     Value value;
-    Literal(std::variant<std::string, double, bool, std::monostate> rawValue)
-    {
-        // needed to satisfy the std::optional constructor
-        value = rawValue;
-    }
+    // this was commented out because Value was changed from
+    // optional<variant> to variant
+    // Literal(std::variant<std::string, double, bool, std::monostate> rawValue)
+    // {
+    //     // needed to satisfy the std::optional constructor
+    //     value = rawValue;
+    // }
 };

@@ -9,13 +9,6 @@ Parser::Parser(std::vector<Token> &tokens)
 Expr *Parser::equality()
 {
     auto curNode = comparison();
-    // while (match({TokenType::EQUAL_EQUAL, TokenType::BANG_EQUAL}))
-    // {
-    //     auto op = peek().tokenType_;
-    //     consume();
-    //     auto right = comparison();
-    //     curNode = new Expr(Binary{curNode, right, op});
-    // }
     if (match({TokenType::EQUAL_EQUAL, TokenType::BANG_EQUAL}))
     {
         auto op = peek().tokenType_;
@@ -28,17 +21,6 @@ Expr *Parser::equality()
 Expr *Parser::comparison()
 {
     auto curNode = term();
-    // while (match({TokenType::GREATER_EQUAL,
-    //               TokenType::LESS_EQUAL,
-    //               TokenType::GREATER,
-    //               TokenType::LESS}))
-    // {
-    //     auto op = peek().tokenType_;
-    //     consume();
-    //     auto right = term();
-    //     curNode = new Expr(Binary{curNode, right, op});
-    // }
-
     if (match({TokenType::GREATER_EQUAL,
                TokenType::LESS_EQUAL,
                TokenType::GREATER,
@@ -108,7 +90,7 @@ Expr *Parser::primary()
     {
         throw std::logic_error("primary() tried to parse a non-literal");
     }
-    auto newNode = new Expr(Literal(peek().value_.value()));
+    auto newNode = new Expr(Literal{peek().value_.value()});
     consume();
     return newNode;
 }
@@ -120,16 +102,6 @@ Expr *Parser::expression()
 
 Expr *Parser::parse()
 {
-    // while (not isAtEnd())
-    // {
-    // auto& curToken = peek();
-
-    // switch (curToken.tokenType) {
-    //     case TokenType::STRING:
-    //         primary();
-    //         break;
-    //     case TokenType::
-    // }
     /*
     precedence hierarchy of evaluation
     - equality
@@ -140,9 +112,7 @@ Expr *Parser::parse()
     - primary (literals and parentheses)
 
     */
-
     return expression();
-    // }
 }
 
 bool Parser::match(std::initializer_list<TokenType> tokenTypes)

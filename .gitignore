@@ -2,3 +2,6 @@
 build/
 lox
 src/build/
+include/Evaluator.hpp
+src/Evaluator.cpp
+.gitignore

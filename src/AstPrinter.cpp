@@ -124,13 +124,9 @@ void AstPrinter::print(Expr *expr)
 
 void AstPrinter::printValueVariant(Value &value)
 {
-    if (value == std::nullopt)
-    {
-        throw std::logic_error("found literal with no legal value");
-    }
     return std::visit(overloaded{[](std::monostate)
                                  { std::cout << "nil"; },
                                  [](auto &&v)
                                  { std::cout << v; }},
-                      *value);
+                      value);
 }

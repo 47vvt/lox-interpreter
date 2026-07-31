@@ -28,7 +28,7 @@ Token::Token(uint64_t lineNumber, TokenType tokenType, std::string lexeme)
 
 void Token::printToken()
 {
-    printf("%llu %s\n", lineNumber_, lexeme_.c_str());
+    std::printf("%llu %s\n", lineNumber_, lexeme_.c_str());
 }
 
 bool Token::hasValue() const

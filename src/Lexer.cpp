@@ -1,12 +1,6 @@
 
 #include "Lexer.hpp"
 
-// builds a DFA for recognising tokens by pattern matching
-// endings self loop to themselves
-// alpha -> alphanumeric (guaranteed identifier)
-// alpha -> alpha (check if its a keyword post traverse)
-// numeric -> dot -> numeric
-
 std::unordered_map<std::string, TokenType> Lexer::keywords_ = {
     {"and", TokenType::AND},
     {"class", TokenType::CLASS},
@@ -325,44 +319,4 @@ void Lexer::special()
     {
         throw std::logic_error("not a valid special token");
     }
-
-    // ! we cant extract the full lexeme first since we dont know
-    // where it ends !
-
-    // auto isPartOfLexeme = [](char c) -> bool
-    // {
-    //     return c != ' ' and c != '\0' and c != EOF;
-    // };
-
-    // auto lexeme = std::string{};
-    // while (isPartOfLexeme(peek()))
-    // {
-    //     lexeme += consume();
-    // }
-
-    // auto lexemeIdx = 0u;
-    // while (lexemeIdx < lexeme.size())
-    // {
-    //     auto curChar = lexeme[lexemeIdx];
-    //     auto it = curNode->next.find(curChar);
-
-    //     // not a valid token
-    //     if (it == std::end(curNode->next))
-    //     {
-    //         throw std::logic_error("not a valid special token");
-    //     }
-
-    //     curNode = it->second;
-    //     lexemeIdx++;
-    // }
-
-    // if (curNode->isValidTokenType())
-    // {
-    //     auto newToken = Token(lineNumber_, *(curNode->tokenType), lexeme);
-    //     tokensToOutput_.push_back(newToken);
-    // }
-    // else
-    // {
-    //     throw std::logic_error("not a valid special token");
-    // }
 }

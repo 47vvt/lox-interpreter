@@ -6,34 +6,7 @@
 
 #include "TokenType.hpp"
 
-// prev solution:
-// even tho this prevents illegal states, it requires
-// some enum hierarchy for token type and is bad taste
-
-// using Token = std::variant<NonLiteral, Literal>;
-
-// struct NonLiteral
-// {
-//     TokenType tokenType;
-//     uint64_t lineNumber;
-//     std::string lexeme;
-// };
-
-// // literals carry a true value field
-
-// using Value = std::variant<double, std::string, bool, std::monostate>;
-
-// struct Literal
-// {
-//     TokenType tokenType;
-//     uint64_t lineNumber;
-//     std::string lexeme;
-//     Value value;
-// };
-
-// prevent illegal state by restricting the possible constructors
-
-using Value = std::optional<std::variant<std::string, double, bool, std::monostate>>;
+using Value = std::variant<std::string, double, bool, std::monostate>;
 
 struct Token
 {
@@ -44,7 +17,7 @@ struct Token
     uint64_t lineNumber_;
     TokenType tokenType_;
     std::string lexeme_;
-    Value value_;
+    std::optional<Value> value_;
 
     void printToken();
 
