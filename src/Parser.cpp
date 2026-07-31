@@ -9,12 +9,18 @@ Parser::Parser(std::vector<Token> &tokens)
 Expr *Parser::equality()
 {
     auto curNode = comparison();
-    while (match({TokenType::EQUAL_EQUAL, TokenType::BANG_EQUAL}))
+    // while (match({TokenType::EQUAL_EQUAL, TokenType::BANG_EQUAL}))
+    // {
+    //     auto op = peek().tokenType_;
+    //     consume();
+    //     auto right = comparison();
+    //     curNode = new Expr(Binary{curNode, right, op});
+    // }
+    if (match({TokenType::EQUAL_EQUAL, TokenType::BANG_EQUAL}))
     {
         auto op = peek().tokenType_;
         consume();
-        auto right = comparison();
-        curNode = new Expr(Binary{curNode, right, op});
+        return new Expr(Binary{curNode, equality(), op});
     }
     return curNode;
 }
@@ -22,15 +28,25 @@ Expr *Parser::equality()
 Expr *Parser::comparison()
 {
     auto curNode = term();
-    while (match({TokenType::GREATER_EQUAL,
-                  TokenType::LESS_EQUAL,
-                  TokenType::GREATER,
-                  TokenType::LESS}))
+    // while (match({TokenType::GREATER_EQUAL,
+    //               TokenType::LESS_EQUAL,
+    //               TokenType::GREATER,
+    //               TokenType::LESS}))
+    // {
+    //     auto op = peek().tokenType_;
+    //     consume();
+    //     auto right = term();
+    //     curNode = new Expr(Binary{curNode, right, op});
+    // }
+
+    if (match({TokenType::GREATER_EQUAL,
+               TokenType::LESS_EQUAL,
+               TokenType::GREATER,
+               TokenType::LESS}))
     {
         auto op = peek().tokenType_;
         consume();
-        auto right = term();
-        curNode = new Expr(Binary{curNode, right, op});
+        return new Expr(Binary{curNode, comparison(), op});
     }
     return curNode;
 }
