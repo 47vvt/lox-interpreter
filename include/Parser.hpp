@@ -42,6 +42,7 @@ private:
     Stmt *exprStmt();
     std::vector<Stmt *> program();
 
+    Expr *assignment();
     Expr *equality();
     Expr *comparison();
     Expr *term();

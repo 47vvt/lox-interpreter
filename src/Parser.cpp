@@ -102,7 +102,22 @@ Stmt *Parser::variableDeclaration()
 
 Expr *Parser::expression()
 {
-    return equality();
+    return assignment();
+}
+
+Expr *Parser::assignment()
+{
+    auto curNode = equality();
+    if (match({TokenType::EQUAL}))
+    {
+        if (not std::holds_alternative<Variable>(*curNode))
+        {
+            throw std::logic_error("failed to assign - variable is not an l-value");
+        }
+        consume();
+        return new Expr(Binary{curNode, assignment(), TokenType::EQUAL});
+    }
+    return curNode;
 }
 
 Expr *Parser::equality()

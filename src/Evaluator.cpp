@@ -68,6 +68,15 @@ const Value Evaluator::evaluate(Stmt *root)
 
 const Value Evaluator::evaluateBinaryNode(Binary &node)
 {
+    // handle assignment as a special case
+    if (node.op == TokenType::EQUAL)
+    {
+        auto &variable = std::get<Variable>(*node.left);
+        auto value = evaluate(node.right);
+        environment_.assign(variable.name, value);
+        return value;
+    }
+
     auto left = evaluate(node.left);
     auto right = evaluate(node.right);
 
