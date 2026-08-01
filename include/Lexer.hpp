@@ -75,6 +75,12 @@ private:
         return *(it_++);
     }
 
+    void skipChar()
+    {
+        ++it_;
+        ++start_;
+    }
+
     char peek()
     {
         if (it_ == std::end(rawProgram_))

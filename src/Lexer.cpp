@@ -68,8 +68,7 @@ std::vector<Token> Lexer::scanTokens()
         auto curChar = peek();
         if (curChar == ' ')
         {
-            consume();
-            start_ = it_;
+            skipChar();
             continue;
         }
 
@@ -89,6 +88,7 @@ std::vector<Token> Lexer::scanTokens()
         else if (curChar == '\n')
         {
             lineNumber_++;
+            skipChar();
         }
         else
         {

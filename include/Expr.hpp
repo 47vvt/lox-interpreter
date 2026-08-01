@@ -10,8 +10,9 @@ struct Grouping;
 struct Binary;
 struct Unary;
 struct Literal;
+struct Variable;
 
-using Expr = std::variant<Grouping, Binary, Unary, Literal>;
+using Expr = std::variant<Grouping, Binary, Unary, Literal, Variable>;
 
 struct Grouping
 
@@ -43,4 +44,9 @@ struct Literal
     //     // needed to satisfy the std::optional constructor
     //     value = rawValue;
     // }
+};
+
+struct Variable
+{
+    std::string name;
 };

@@ -4,9 +4,12 @@
 #include <vector>
 #include <initializer_list>
 #include <iterator>
+#include <variant>
 
+#include "Utils.hpp"
 #include "Token.hpp"
 #include "Expr.hpp"
+#include "Stmt.hpp"
 
 class Parser
 {
@@ -14,7 +17,7 @@ public:
     // moves the tokens vector into parser
     Parser(std::vector<Token> &tokens);
 
-    Expr *parse();
+    std::vector<Stmt *> parse();
 
 private:
     const std::vector<Token> tokens_;
@@ -31,6 +34,13 @@ private:
     const Token &consume();
 
     const Token &previous();
+
+    Stmt *declaration();
+    Stmt *variableDeclaration();
+    Stmt *statement();
+    Stmt *printStmt();
+    Stmt *exprStmt();
+    std::vector<Stmt *> program();
 
     Expr *equality();
     Expr *comparison();

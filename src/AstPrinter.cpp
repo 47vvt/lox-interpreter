@@ -30,21 +30,20 @@ void AstPrinter::print(Expr *expr)
                 std::cout << ')';
             },
             [this](Literal &e)
-            {
-                printValueVariant(e.value);
-            }},
+            { printValueVariant(e.value); },
+            [this](Variable &e)
+            { std::cout << e.name; }},
         *expr);
 }
 
-void AstPrinter::printValueVariant(Value &value)
+void AstPrinter::printValueVariant(const Value &value)
 {
-    return std::visit(overloaded{[](std::monostate)
-                                 { std::cout << "nil"; },
-                                 [](bool v)
-                                 { std::cout << (v ? "true" : "false"); },
-                                 [](auto &&v)
-                                 {
-                                     std::cout << v;
-                                 }},
-                      value);
+    std::visit(overloaded{[](std::monostate)
+                          { std::cout << "nil"; },
+                          [](bool v)
+                          { std::cout << (v ? "true" : "false"); },
+                          [](auto &&v)
+                          { std::cout << v; }},
+               value);
+    std::cout << '\n';
 }

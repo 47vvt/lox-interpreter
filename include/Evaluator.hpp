@@ -27,22 +27,29 @@ i.e. use a binary operator for example
 #include "Utils.hpp"
 #include "TokenType.hpp"
 #include "Expr.hpp"
+#include "Stmt.hpp"
+#include "Environment.hpp"
+#include "AstPrinter.hpp"
 
 class Evaluator
 {
 public:
     Evaluator();
 
-    Value evaluate(Expr *root);
+    const Value evaluate(Stmt *root);
+
+    const Value evaluate(Expr *root);
 
 private:
-    Value evaluateBinaryNode(Binary &node);
-    Value evaluateUnaryNode(Unary &node);
+    const Value evaluateBinaryNode(Binary &node);
+    const Value evaluateUnaryNode(Unary &node);
 
     // const Value& is used as a param so the lambda can bind to both l and r values
     // i.e. left = evaluate(..); binaryHandler(left, ..)
     // or binaryHandler(evaluate(..), ..)
 
-    std::unordered_map<TokenType, std::function<Value(const Value &, const Value &)>> binaryHandler;
-    std::unordered_map<TokenType, std::function<Value(const Value &)>> unaryHandler;
+    std::unordered_map<TokenType, std::function<Value(const Value &, const Value &)>> binaryHandler_;
+    std::unordered_map<TokenType, std::function<Value(const Value &)>> unaryHandler_;
+
+    Environment environment_;
 };

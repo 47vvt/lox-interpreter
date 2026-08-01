@@ -38,17 +38,13 @@ void Lox::run(const std::string rawProgram)
     auto tokens = lexer.scanTokens();
 
     auto parser = Parser(tokens);
-    auto root = parser.parse();
+    auto program = parser.parse();
 
     auto evaluator = Evaluator{};
-
-    auto printer = AstPrinter{};
-    printer.print(root);
-
-    auto finalValue = evaluator.evaluate(root);
-    std::cout << "\nfinal value: ";
-    printer.printValueVariant(finalValue);
-    std::cout << " \n";
+    for (auto statement : program)
+    {
+        evaluator.evaluate(statement);
+    }
 }
 
 static void error(uint64_t lineNumber, const std::string msg)

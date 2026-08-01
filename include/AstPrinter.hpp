@@ -16,7 +16,7 @@ public:
 
     void print(Expr *expr);
 
-    void printValueVariant(Value &value);
+    static void printValueVariant(const Value &value);
 
 private:
 };

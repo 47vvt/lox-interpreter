@@ -6,6 +6,105 @@ Parser::Parser(std::vector<Token> &tokens)
 {
 }
 
+std::vector<Stmt *> Parser::parse()
+{
+    return program();
+}
+
+std::vector<Stmt *> Parser::program()
+{
+    auto statementsToOutput = std::vector<Stmt *>();
+
+    while (not isAtEnd())
+    {
+        auto statement = declaration();
+        statementsToOutput.push_back(statement);
+    }
+    return statementsToOutput;
+}
+
+Stmt *Parser::declaration()
+{
+    if (match({TokenType::VAR}))
+    {
+        consume();
+        return variableDeclaration();
+    }
+
+    return statement();
+}
+
+Stmt *Parser::statement()
+{
+    if (match({TokenType::PRINT}))
+    {
+        consume();
+        return printStmt();
+    }
+    return exprStmt();
+}
+
+Stmt *Parser::printStmt()
+{
+    auto newNode = new Stmt(Print{expression()});
+    if (not match({TokenType::SEMICOLON}))
+    {
+        throw std::logic_error("expression statement doesnt end in semicolon");
+    }
+
+    consume();
+    return newNode;
+}
+
+Stmt *Parser::exprStmt()
+{
+    auto newNode = new Stmt(*expression());
+    if (not match({TokenType::SEMICOLON}))
+    {
+        throw std::logic_error("expression statement doesnt end in semicolon");
+    }
+
+    consume();
+    return newNode;
+}
+
+Stmt *Parser::variableDeclaration()
+{
+    if (not match({TokenType::IDENTIFIER}))
+    {
+        throw std::logic_error("not a valid identifier to assign to");
+    }
+
+    // the token of the identifier
+    auto identifier = consume();
+
+    if (not match({TokenType::EQUAL}))
+    {
+        if (match({TokenType::SEMICOLON}))
+        {
+            // initialise the variable to null
+            // need to create a new dummy nil expr node for this
+            consume();
+            auto expr = new Expr(Literal{std::monostate{}});
+            return new Stmt(Var{identifier, expr});
+        }
+        throw std::logic_error("invalid variable declaration");
+    }
+    consume();
+    auto newNode = new Stmt(Var{identifier, expression()});
+    if (not match({TokenType::SEMICOLON}))
+    {
+        throw std::logic_error("missing semicolon in variable declaration");
+    }
+    consume();
+    return newNode;
+}
+
+Expr *Parser::expression()
+{
+    return equality();
+}
+
 Expr *Parser::equality()
 {
     auto curNode = comparison();
@@ -86,33 +185,15 @@ Expr *Parser::primary()
         }
         return expr;
     }
-    if (not peek().hasValue())
+    if (match({TokenType::STRING, TokenType::NUMBER}))
     {
-        throw std::logic_error("primary() tried to parse a non-literal");
+        return new Expr(Literal{consume().value_.value()});
     }
-    auto newNode = new Expr(Literal{peek().value_.value()});
-    consume();
-    return newNode;
-}
-
-Expr *Parser::expression()
-{
-    return equality();
-}
-
-Expr *Parser::parse()
-{
-    /*
-    precedence hierarchy of evaluation
-    - equality
-    - comparison
-    - term
-    - factor
-    - unary
-    - primary (literals and parentheses)
-
-    */
-    return expression();
+    if (match({TokenType::IDENTIFIER}))
+    {
+        return new Expr(Variable{consume().lexeme_});
+    }
+    throw std::logic_error("primary() tried to parse a non-literal");
 }
 
 bool Parser::match(std::initializer_list<TokenType> tokenTypes)

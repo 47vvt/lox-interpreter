@@ -1,7 +1,7 @@
 #include "Evaluator.hpp"
 
 Evaluator::Evaluator()
-    : binaryHandler{
+    : binaryHandler_{
           {TokenType::MINUS, [](const Value &l, const Value &r)
            { return std::get<double>(l) - std::get<double>(r); }},
           {TokenType::PLUS, [](const Value &l, const Value &r)
@@ -23,43 +23,58 @@ Evaluator::Evaluator()
           {TokenType::BANG_EQUAL, [](const Value &l, const Value &r)
            { return l != r; }},
       },
-      unaryHandler{
+      unaryHandler_{
           {TokenType::MINUS, [](const Value &v)
            { return -std::get<double>(v); }},
           {TokenType::BANG, [](const Value &v)
            { return std::holds_alternative<std::monostate>(v) or v == Value{false}; }},
-      }
+      },
+      environment_{Environment{}}
 {
 }
 
-Value Evaluator::evaluate(Expr *root)
+const Value Evaluator::evaluate(Expr *root)
 {
     return std::visit(overloaded{[this](Grouping &node)
                                  { return evaluate(node.expr); },
                                  [this](Binary &node)
-                                 {
-                                     return evaluateBinaryNode(node);
-                                 },
+                                 { return evaluateBinaryNode(node); },
                                  [this](Unary &node)
-                                 {
-                                     return evaluateUnaryNode(node);
-                                 },
+                                 { return evaluateUnaryNode(node); },
                                  [](Literal &node)
-                                 {
-                                     return node.value;
-                                 }},
+                                 { return node.value; },
+                                 [this](Variable &node)
+                                 { return environment_.get(node.name); }},
                       *root);
 }
 
-Value Evaluator::evaluateBinaryNode(Binary &node)
+const Value Evaluator::evaluate(Stmt *root)
+{
+    return std::visit(overloaded{[this](Var &node)
+                                 {
+                                     environment_.define(node.name, evaluate(node.valueExpr));
+                                     return Value{std::monostate{}};
+                                 },
+                                 [this](Print &node)
+                                 {
+                                     AstPrinter::printValueVariant(evaluate(node.expr));
+                                     // print statement should return nil
+                                     return Value{std::monostate{}};
+                                 },
+                                 [this](Expr &node)
+                                 { return evaluate(&node); }},
+                      *root);
+}
+
+const Value Evaluator::evaluateBinaryNode(Binary &node)
 {
     auto left = evaluate(node.left);
     auto right = evaluate(node.right);
 
-    return binaryHandler[node.op](left, right);
+    return binaryHandler_[node.op](left, right);
 }
 
-Value Evaluator::evaluateUnaryNode(Unary &node)
+const Value Evaluator::evaluateUnaryNode(Unary &node)
 {
-    return unaryHandler[node.op](evaluate(node.expr));
+    return unaryHandler_[node.op](evaluate(node.expr));
 }
