@@ -8,6 +8,13 @@ to evaluate a node
 - if it does, pass the args to that func. this func should return a literal
 - return this literal
 
+an alternative implementation:
+i.e. use a binary operator for example
+- do a linear pass over all the binary operators
+- use some predicate to detect whether the args are valid for that operator
+- i.e. one arg is a number, other is a string, op is a *, then maybe it becomes a repeater
+- might simplify error handling?
+    - if operator with valid args is not contained in the vector, say invalid params for op
 
 */
 #pragma once
@@ -24,74 +31,18 @@ to evaluate a node
 class Evaluator
 {
 public:
-    Evaluator() {
+    Evaluator();
 
-    };
-
-    Value evaluate(Expr *root)
-    {
-
-        return std::visit(overloaded{[this](Grouping &node)
-                                     { return evaluate(node.expr); },
-                                     [this](Binary &node)
-                                     {
-                                         return evaluateBinaryNode(node);
-                                     },
-                                     [this](Unary &node)
-                                     {
-                                         return evaluateUnaryNode(node);
-                                     },
-                                     [](Literal &node)
-                                     {
-                                         return node.value;
-                                     }},
-                          *root);
-    }
+    Value evaluate(Expr *root);
 
 private:
-    Value evaluateBinaryNode(Binary &node)
-    {
-        auto left = evaluate(node.left);
-        auto right = evaluate(node.right);
-
-        return binaryHandler[node.op](left, right);
-    }
-
-    Value evaluateUnaryNode(Unary &node)
-    {
-        return unaryHandler[node.op](evaluate(node.expr));
-    }
+    Value evaluateBinaryNode(Binary &node);
+    Value evaluateUnaryNode(Unary &node);
 
     // const Value& is used as a param so the lambda can bind to both l and r values
     // i.e. left = evaluate(..); binaryHandler(left, ..)
     // or binaryHandler(evaluate(..), ..)
 
-    std::unordered_map<TokenType, std::function<Value(const Value &, const Value &)>> binaryHandler = {
-        {TokenType::MINUS, [](const Value &l, const Value &r)
-         { return std::get<double>(l) - std::get<double>(r); }},
-        {TokenType::PLUS, [](const Value &l, const Value &r)
-         { return std::get<double>(l) + std::get<double>(r); }},
-        {TokenType::SLASH, [](const Value &l, const Value &r)
-         { return std::get<double>(l) / std::get<double>(r); }},
-        {TokenType::STAR, [](const Value &l, const Value &r)
-         { return std::get<double>(l) * std::get<double>(r); }},
-        {TokenType::GREATER, [](const Value &l, const Value &r)
-         { return std::get<double>(l) > std::get<double>(r); }},
-        {TokenType::GREATER_EQUAL, [](const Value &l, const Value &r)
-         { return std::get<double>(l) >= std::get<double>(r); }},
-        {TokenType::LESS, [](const Value &l, const Value &r)
-         { return std::get<double>(l) < std::get<double>(r); }},
-        {TokenType::LESS_EQUAL, [](const Value &l, const Value &r)
-         { return std::get<double>(l) <= std::get<double>(r); }},
-        {TokenType::EQUAL_EQUAL, [](const Value &l, const Value &r)
-         { return l == r; }},
-        {TokenType::BANG_EQUAL, [](const Value &l, const Value &r)
-         { return l != r; }},
-    };
-
-    std::unordered_map<TokenType, std::function<Value(const Value &)>> unaryHandler = {
-        {TokenType::MINUS, [](const Value &v)
-         { return -std::get<double>(v); }},
-        {TokenType::BANG, [](const Value &v)
-         { return std::holds_alternative<std::monostate>(v) or v == Value{false}; }}};
+    std::unordered_map<TokenType, std::function<Value(const Value &, const Value &)>> binaryHandler;
+    std::unordered_map<TokenType, std::function<Value(const Value &)>> unaryHandler;
 };
