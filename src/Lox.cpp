@@ -44,8 +44,9 @@ void Lox::run(const std::string rawProgram)
     auto parser = Parser(tokens);
     auto root = parser.parse();
 
-    auto evaluator = Evaluator{};
+    // auto evaluator = Evaluator{};
 
+    // auto printer = AstPrinter{};
     // printer.print(root);
 
     // auto finalValue = evaluator.evaluate(root);

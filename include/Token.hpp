@@ -3,6 +3,7 @@
 #include <optional>
 #include <string>
 #include <variant>
+#include <iostream>
 
 #include "TokenType.hpp"
 
@@ -18,6 +19,8 @@ struct Token
     TokenType tokenType_;
     std::string lexeme_;
     std::optional<Value> value_;
+
+    static std::string tokenTypeToString(TokenType tokenType);
 
     void printToken();
 

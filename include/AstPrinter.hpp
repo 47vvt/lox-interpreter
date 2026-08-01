@@ -7,6 +7,7 @@
 
 #include "Utils.hpp"
 #include "Expr.hpp"
+#include "Token.hpp"
 
 class AstPrinter
 {
@@ -16,8 +17,6 @@ public:
     void print(Expr *expr);
 
     void printValueVariant(Value &value);
-
-    std::string tokenTypeToString(TokenType tokenType);
 
 private:
 };
