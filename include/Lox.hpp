@@ -10,6 +10,7 @@
 #include "AstPrinter.hpp"
 #include "Expr.hpp"
 #include "Parser.hpp"
+#include "Evaluator.hpp"
 
 class Lox
 {

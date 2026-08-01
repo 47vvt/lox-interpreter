@@ -20,15 +20,18 @@ Token::Token(uint64_t lineNumber, TokenType tokenType, std::string lexeme)
         break;
     case TokenType::NIL:
         value_ = std::monostate{};
+        break;
     default:
         value_ = std::nullopt;
         break;
     }
 }
+#include "AstPrinter.hpp"
 
 void Token::printToken()
 {
-    std::printf("%llu %s\n", lineNumber_, lexeme_.c_str());
+    auto printer = AstPrinter{};
+    std::cout << lineNumber_ << ' ' << lexeme_ << ' ' << printer.tokenTypeToString(tokenType_) << '\n';
 }
 
 bool Token::hasValue() const
