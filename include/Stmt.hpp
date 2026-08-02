@@ -6,8 +6,9 @@
 
 struct Print;
 struct Var;
+struct Block;
 
-using Stmt = std::variant<Print, Var, Expr>;
+using Stmt = std::variant<Print, Var, Expr, Block>;
 
 // a node containing the details of a variable declaration statement
 struct Var
@@ -20,4 +21,9 @@ struct Var
 struct Print
 {
     Expr *expr;
+};
+
+struct Block
+{
+    std::vector<Stmt *> statements;
 };

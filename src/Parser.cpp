@@ -13,14 +13,35 @@ std::vector<Stmt *> Parser::parse()
 
 std::vector<Stmt *> Parser::program()
 {
-    auto statementsToOutput = std::vector<Stmt *>();
+    auto statements = std::vector<Stmt *>();
 
     while (not isAtEnd())
     {
-        auto statement = declaration();
-        statementsToOutput.push_back(statement);
+        statements.push_back(block());
     }
-    return statementsToOutput;
+    return statements;
+}
+
+Stmt *Parser::block()
+{
+    // treat each block as a statement
+    if (not match({TokenType::LEFT_BRACE}))
+    {
+        return declaration();
+    }
+    consume();
+    auto statements = std::vector<Stmt *>();
+
+    while (not isAtEnd())
+    {
+        if (match({TokenType::RIGHT_BRACE}))
+        {
+            consume();
+            return new Stmt(Block{std::move(statements)});
+        }
+        statements.push_back(block());
+    }
+    throw std::logic_error("right brace was not found for left brace; block wasnt closed");
 }
 
 Stmt *Parser::declaration()

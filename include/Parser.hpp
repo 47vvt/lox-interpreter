@@ -35,6 +35,7 @@ private:
 
     const Token &previous();
 
+    Stmt *block();
     Stmt *declaration();
     Stmt *variableDeclaration();
     Stmt *statement();

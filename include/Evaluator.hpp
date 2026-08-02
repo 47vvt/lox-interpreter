@@ -51,5 +51,5 @@ private:
     std::unordered_map<TokenType, std::function<Value(const Value &, const Value &)>> binaryHandler_;
     std::unordered_map<TokenType, std::function<Value(const Value &)>> unaryHandler_;
 
-    Environment environment_;
+    Environment *environment_;
 };

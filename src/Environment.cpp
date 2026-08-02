@@ -1,5 +1,15 @@
 #include "Environment.hpp"
 
+Environment::Environment(Environment *outerScope)
+    : outerScope_(outerScope)
+{
+}
+
+Environment::Environment()
+    : outerScope_(nullptr)
+{
+}
+
 void Environment::define(const Token &token, const Value &value)
 {
     varToValue_[token.lexeme_] = value;
@@ -17,10 +27,15 @@ void Environment::assign(const std::string &name, const Value &value)
 
 const Value Environment::get(const std::string &name)
 {
-    auto it = varToValue_.find(name);
-    if (it == std::end(varToValue_))
+    auto curEnv = this;
+    while (curEnv != nullptr)
     {
-        throw std::logic_error("variable used and referenced before declaration");
+        auto it = curEnv->varToValue_.find(name);
+        if (it != std::end(curEnv->varToValue_))
+        {
+            return it->second;
+        }
+        curEnv = curEnv->outerScope_;
     }
-    return it->second;
+    throw std::logic_error("variable used and referenced before declaration");
 }

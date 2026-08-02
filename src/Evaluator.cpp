@@ -29,7 +29,7 @@ Evaluator::Evaluator()
           {TokenType::BANG, [](const Value &v)
            { return std::holds_alternative<std::monostate>(v) or v == Value{false}; }},
       },
-      environment_{Environment{}}
+      environment_{new Environment()}
 {
 }
 
@@ -44,7 +44,7 @@ const Value Evaluator::evaluate(Expr *root)
                                  [](Literal &node)
                                  { return node.value; },
                                  [this](Variable &node)
-                                 { return environment_.get(node.name); }},
+                                 { return environment_->get(node.name); }},
                       *root);
 }
 
@@ -52,7 +52,7 @@ const Value Evaluator::evaluate(Stmt *root)
 {
     return std::visit(overloaded{[this](Var &node)
                                  {
-                                     environment_.define(node.name, evaluate(node.valueExpr));
+                                     environment_->define(node.name, evaluate(node.valueExpr));
                                      return Value{std::monostate{}};
                                  },
                                  [this](Print &node)
@@ -62,7 +62,17 @@ const Value Evaluator::evaluate(Stmt *root)
                                      return Value{std::monostate{}};
                                  },
                                  [this](Expr &node)
-                                 { return evaluate(&node); }},
+                                 { return evaluate(&node); },
+                                 [this](Block &node)
+                                 {
+                                     environment_ = Environment::scopeIn(environment_);
+                                     for (const auto statement : node.statements)
+                                     {
+                                         evaluate(statement);
+                                     }
+                                     environment_ = Environment::scopeOut(environment_);
+                                     return Value{std::monostate{}};
+                                 }},
                       *root);
 }
 
@@ -73,7 +83,7 @@ const Value Evaluator::evaluateBinaryNode(Binary &node)
     {
         auto &variable = std::get<Variable>(*node.left);
         auto value = evaluate(node.right);
-        environment_.assign(variable.name, value);
+        environment_->assign(variable.name, value);
         return value;
     }
 
