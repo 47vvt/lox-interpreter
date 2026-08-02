@@ -17,12 +17,19 @@ void Environment::define(const Token &token, const Value &value)
 
 void Environment::assign(const std::string &name, const Value &value)
 {
-    auto it = varToValue_.find(name);
-    if (it == std::end(varToValue_))
+
+    auto curEnv = this;
+    while (curEnv != nullptr)
     {
-        throw std::logic_error("assigning to undeclared variable");
+        auto it = curEnv->varToValue_.find(name);
+        if (it != std::end(curEnv->varToValue_))
+        {
+            it->second = value;
+            return;
+        }
+        curEnv = curEnv->outerScope_;
     }
-    it->second = value;
+    throw std::logic_error("assigning to undeclared variable");
 }
 
 const Value Environment::get(const std::string &name)

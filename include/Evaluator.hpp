@@ -44,6 +44,13 @@ private:
     const Value evaluateBinaryNode(Binary &node);
     const Value evaluateUnaryNode(Unary &node);
 
+    const Value evaluateLogicNode(Logical &node);
+
+    bool isTruthy(const Value &value)
+    {
+        return not std::holds_alternative<std::monostate>(value) and value != Value{false};
+    }
+
     // const Value& is used as a param so the lambda can bind to both l and r values
     // i.e. left = evaluate(..); binaryHandler(left, ..)
     // or binaryHandler(evaluate(..), ..)

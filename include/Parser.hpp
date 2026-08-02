@@ -5,6 +5,7 @@
 #include <initializer_list>
 #include <iterator>
 #include <variant>
+#include <unordered_map>
 
 #include "Utils.hpp"
 #include "Token.hpp"
@@ -27,6 +28,8 @@ private:
     // checks if the current token matches any of the arg token types
     bool match(std::initializer_list<TokenType> tokenTypes);
 
+    bool match(std::initializer_list<TokenType> tokenTypes, const std::string &errMsg);
+
     const Token &peek();
 
     bool isAtEnd();
@@ -40,9 +43,14 @@ private:
     Stmt *variableDeclaration();
     Stmt *statement();
     Stmt *printStmt();
+    Stmt *ifStmt();
+    Stmt *whileStmt();
+    Stmt *forStmt();
     Stmt *exprStmt();
     std::vector<Stmt *> program();
 
+    Expr *operatorOr();
+    Expr *operatorAnd();
     Expr *assignment();
     Expr *equality();
     Expr *comparison();

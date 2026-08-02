@@ -1,4 +1,5 @@
 
+// THIS IS A STALE FILE; i will update this eventually but its really not used for anything
 #include "AstPrinter.hpp"
 
 AstPrinter::AstPrinter()
@@ -32,7 +33,8 @@ void AstPrinter::print(Expr *expr)
             [this](Literal &e)
             { printValueVariant(e.value); },
             [this](Variable &e)
-            { std::cout << e.name; }},
+            { std::cout << e.name; },
+            [this](Logical &e) {}},
         *expr);
 }
 

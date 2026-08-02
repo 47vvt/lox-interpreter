@@ -11,8 +11,9 @@ struct Binary;
 struct Unary;
 struct Literal;
 struct Variable;
+struct Logical;
 
-using Expr = std::variant<Grouping, Binary, Unary, Literal, Variable>;
+using Expr = std::variant<Grouping, Binary, Unary, Literal, Variable, Logical>;
 
 struct Grouping
 
@@ -49,4 +50,14 @@ struct Literal
 struct Variable
 {
     std::string name;
+};
+
+// cant reuse Binary for this, since in some cases
+// a logical expression doesnt evaluate fully
+// if one part already evaluates true
+struct Logical
+{
+    Expr *left;
+    Expr *right;
+    TokenType op;
 };

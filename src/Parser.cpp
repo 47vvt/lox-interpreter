@@ -48,7 +48,6 @@ Stmt *Parser::declaration()
 {
     if (match({TokenType::VAR}))
     {
-        consume();
         return variableDeclaration();
     }
 
@@ -57,24 +56,105 @@ Stmt *Parser::declaration()
 
 Stmt *Parser::statement()
 {
-    if (match({TokenType::PRINT}))
+    static const auto dispatch = std::unordered_map<TokenType, Stmt *(Parser::*)()>{
+        {TokenType::PRINT, &Parser::printStmt},
+        {TokenType::IF, &Parser::ifStmt},
+        {TokenType::WHILE, &Parser::whileStmt},
+        {TokenType::FOR, &Parser::forStmt},
+    };
+
+    const auto found = dispatch.find(peek().tokenType_);
+    if (found == std::end(dispatch))
     {
-        consume();
-        return printStmt();
+        return exprStmt();
     }
-    return exprStmt();
+
+    return (this->*found->second)();
 }
 
 Stmt *Parser::printStmt()
 {
+    consume();
     auto newNode = new Stmt(Print{expression()});
-    if (not match({TokenType::SEMICOLON}))
-    {
-        throw std::logic_error("expression statement doesnt end in semicolon");
-    }
+    match({TokenType::SEMICOLON}, "expression statement doesnt end in semicolon");
 
     consume();
     return newNode;
+}
+
+Stmt *Parser::ifStmt()
+{
+    consume();
+    match({TokenType::LEFT_PAREN}, "if statement requires opening parentheses around condition");
+    consume();
+
+    auto condition = expression();
+
+    match({TokenType::RIGHT_PAREN}, "if statement requires closing parentheses around condition");
+    consume();
+
+    auto body = block();
+
+    auto newNode = new Stmt(If{condition, body});
+    return newNode;
+}
+
+Stmt *Parser::whileStmt()
+{
+    consume();
+    match({TokenType::LEFT_PAREN}, "while statement requires opening parentheses around condition");
+    consume();
+
+    auto condition = expression();
+
+    match({TokenType::RIGHT_PAREN}, "while statement requires closing parentheses around condition");
+    consume();
+
+    auto body = block();
+
+    auto newNode = new Stmt(While{condition, body});
+    return newNode;
+}
+
+// syntactic sugar for a while statement
+Stmt *Parser::forStmt()
+{
+    consume();
+    match({TokenType::LEFT_PAREN}, "while statement requires opening parentheses around condition");
+    consume();
+
+    // (initialiser; condition; update stmt)
+
+    Stmt *initialiser = nullptr;
+    if (match({TokenType::VAR}))
+    {
+        initialiser = variableDeclaration();
+    }
+    else
+    {
+        initialiser = exprStmt();
+    }
+
+    Expr *condition = expression();
+    match({TokenType::SEMICOLON}, "for loop condition must end in a semicolon");
+    consume();
+
+    Expr *increment = expression();
+    match({TokenType::RIGHT_PAREN}, "for loop condition must end in semicolon");
+    consume();
+
+    auto ogBody = block();
+    auto endStmt = new Stmt(Expr{*increment});
+    auto newWhileBodyStatements = std::vector<Stmt *>{ogBody, endStmt};
+    auto whileBodyWrapper = new Stmt(Block{std::move(newWhileBodyStatements)});
+
+    auto whileNode = new Stmt(While{condition, whileBodyWrapper});
+
+    // need to include the initialiser
+    auto newOuterStatements = std::vector<Stmt *>{initialiser, whileNode};
+    auto outerWrapper = new Stmt(Block{std::move(newOuterStatements)});
+
+    return outerWrapper;
 }
 
 Stmt *Parser::exprStmt()
@@ -91,6 +171,7 @@ Stmt *Parser::exprStmt()
 
 Stmt *Parser::variableDeclaration()
 {
+    consume();
     if (not match({TokenType::IDENTIFIER}))
     {
         throw std::logic_error("not a valid identifier to assign to");
@@ -128,7 +209,7 @@ Expr *Parser::expression()
 
 Expr *Parser::assignment()
 {
-    auto curNode = equality();
+    auto curNode = operatorOr();
     if (match({TokenType::EQUAL}))
     {
         if (not std::holds_alternative<Variable>(*curNode))
@@ -137,6 +218,28 @@ Expr *Parser::assignment()
         }
         consume();
         return new Expr(Binary{curNode, assignment(), TokenType::EQUAL});
+    }
+    return curNode;
+}
+
+Expr *Parser::operatorOr()
+{
+    auto curNode = operatorAnd();
+    while (match({TokenType::OR}))
+    {
+        consume();
+        curNode = new Expr(Logical{curNode, operatorOr(), TokenType::OR});
+    }
+    return curNode;
+}
+
+Expr *Parser::operatorAnd()
+{
+    auto curNode = equality();
+    while (match({TokenType::AND}))
+    {
+        consume();
+        curNode = new Expr(Logical{curNode, operatorAnd(), TokenType::AND});
     }
     return curNode;
 }
@@ -221,7 +324,7 @@ Expr *Parser::primary()
         }
         return expr;
     }
-    if (match({TokenType::STRING, TokenType::NUMBER}))
+    if (match({TokenType::STRING, TokenType::NUMBER, TokenType::FALSE, TokenType::TRUE}))
     {
         return new Expr(Literal{consume().value_.value()});
     }
@@ -243,6 +346,15 @@ bool Parser::match(std::initializer_list<TokenType> tokenTypes)
                        {
                            return tokenType == peek().tokenType_;
                        });
+}
+
+bool Parser::match(std::initializer_list<TokenType> tokenTypes, const std::string &errMsg)
+{
+    if (not match(tokenTypes))
+    {
+        throw std::logic_error(errMsg);
+    }
+    return true;
 }
 
 bool Parser::isAtEnd()

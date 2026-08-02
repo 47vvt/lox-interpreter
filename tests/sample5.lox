@@ -1,0 +1,20 @@
+
+var n = 10;
+var x = 0;
+var y = n * (n+1)/2;
+var z = 0;
+
+var isEven = false;
+
+for (var i = 1; i <= n; i = i + 1) {
+    x = x + i;
+
+    if (i == n and true) {
+        z = 10;
+    }
+}
+
+
+print x;
+print y;
+print z;

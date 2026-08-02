@@ -44,7 +44,9 @@ const Value Evaluator::evaluate(Expr *root)
                                  [](Literal &node)
                                  { return node.value; },
                                  [this](Variable &node)
-                                 { return environment_->get(node.name); }},
+                                 { return environment_->get(node.name); },
+                                 [this](Logical &node)
+                                 { return evaluateLogicNode(node); }},
                       *root);
 }
 
@@ -72,8 +74,45 @@ const Value Evaluator::evaluate(Stmt *root)
                                      }
                                      environment_ = Environment::scopeOut(environment_);
                                      return Value{std::monostate{}};
+                                 },
+                                 [this](If &node)
+                                 {
+                                     if (isTruthy(evaluate(node.condition)))
+                                     {
+                                         evaluate(node.body);
+                                     }
+                                     return Value{std::monostate{}};
+                                 },
+                                 [this](While &node)
+                                 {
+                                     while (isTruthy(evaluate(node.condition)))
+                                     {
+                                         evaluate(node.body);
+                                     }
+                                     return Value{std::monostate{}};
                                  }},
                       *root);
+}
+
+// assume the arg being passed is valid
+const Value Evaluator::evaluateLogicNode(Logical &node)
+{
+    auto left = evaluate(node.left);
+    if (node.op == TokenType::OR)
+    {
+        if (isTruthy(left))
+        {
+            return left;
+        }
+    }
+    else if (node.op == TokenType::AND)
+    {
+        if (not isTruthy(left))
+        {
+            return left;
+        }
+    }
+    return evaluate(node.right);
 }
 
 const Value Evaluator::evaluateBinaryNode(Binary &node)
